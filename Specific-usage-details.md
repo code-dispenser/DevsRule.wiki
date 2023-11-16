@@ -1,5 +1,5 @@
 <h1>
-<img src="https://github.com/code-dispenser/DevsRule/blob/main/Assets/icon-64.png" align="center"> Usage Details
+<img src="https://github.com/code-dispenser/DevsRule/blob/main/Assets/icon-64.png" align="center"> Specific Usage Details
 </h1>
 
 ## DataContexts for Rule Conditions 
