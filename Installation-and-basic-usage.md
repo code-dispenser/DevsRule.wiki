@@ -1,13 +1,11 @@
-<h2>
-<img src="https://raw.githubusercontent.com/code-dispenser/DevsRule/main/Assets/icon-64.png" align="center" height="48px"> Installation and Basic Usage
-</h2>
-
-## Installing the NuGet package.
+<h3>
+<img src="https://raw.githubusercontent.com/code-dispenser/DevsRule/main/Assets/icon-32.png" align="center" height="48px"> Installing the NuGet package.
+</h3>
 
 Use either the NuGet package manager GUI or command line and install the appropriate version of the package **'DevsRule.Core'** available on 
 [nuget.org](https://www.nuget.org/)
 
-## Basic usage
+### Basic usage
 
 1. Initialise (new up) the **'ConditionEngine'**
 2. Create a **'Rule'** programatically or via JSON.
@@ -103,7 +101,7 @@ The minimal amount of JSON omitting properties that have defaults assigned if no
 ```
 **Note:** The simpliest way to create the JSON is by using the **'Rule.ToJsonString'** method which will output the JSON with all of the properties and defaults.
 
-## Adding the Rule to the Condition Engine
+### Adding the Rule to the Condition Engine
 
 For rules in code:
 
@@ -125,7 +123,7 @@ conditionEngine.IngestRuleFromJson(jsonString)
 ```
 **'Note:'** Internally the IngestRuleFromJson method after converting the JSON to a rule calls the **'AddOrUpdateRule'** method.
 
-## Get the rule data for the Conditions.
+### Get the rule data for the Conditions.
 
 Either use the **'RuleDataBuilder'**:
 
@@ -139,7 +137,7 @@ var customerContext = new DataContext(DataStore.GetCustomer(1));
 var ruleData        = new RuleData(new DataContext[] { customerContext });
 ```
 
-## Evaluate the Rule
+### Evaluate the Rule
 
 ```
 var ruleResult = await conditionEngine.EvaluateRule("DiscountRule", ruleData);
@@ -175,7 +173,7 @@ The rules when added to, or fetched from the condition engines cache, use a cach
 no values are specified for respective optional parameters, **"All_Tenants"** and ***"en-GB"** will be used. In the example above the actual **'CacheKey'** used
 would have been **'DiscountRule_All_Tenants_en-GB'**
 
-## Examples of rules with multiple condition sets and/or condtions and/or events.
+### Examples of rules with multiple condition sets and/or condtions and/or events.
 ```
 var storeCardRule = RuleBuilder.WithName("StoreCardApplicationMultipleContextRule")
                             .ForConditionSetNamed("AllRequirements")
