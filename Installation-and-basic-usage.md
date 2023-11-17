@@ -1,6 +1,6 @@
-<h1>
-<img src="https://github.com/code-dispenser/DevsRule/blob/main/Assets/icon-64.png" align="center"> Installation and Basic Usage
-</h1>
+<h2>
+<img src="https://raw.githubusercontent.com/code-dispenser/DevsRule/main/Assets/icon-64.png" align="center" height="48px"> Installation and Basic Usage
+</h2>
 
 ## Installing the NuGet package.
 
