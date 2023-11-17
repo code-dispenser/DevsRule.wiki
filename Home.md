@@ -1,7 +1,6 @@
-<h2>
+<h3>
 <img src="https://raw.githubusercontent.com/code-dispenser/DevsRule/main/Assets/icon-64.png" align="center" height="48px"> Welcome to the Devs' Rule library wiki.
-</h2>
-
+</h3>
 
 
 This wiki is currently the main source of documentation for Devs' Rule. 

@@ -1,6 +1,6 @@
-<h2>
+<h3>
 <img src="https://raw.githubusercontent.com/code-dispenser/DevsRule/main/Assets/icon-64.png" align="center" height="48px"> Main Areas & Components
-</h2>
+</h3>
 
 This section of the wiki explains the various parts that make up the overall DevsRule library package as well as explain parts of
 the source code structure to make it easier to cross-refernce anything that is unclear. 
@@ -8,8 +8,8 @@ the source code structure to make it easier to cross-refernce anything that is u
 The source code is split into logical groupings of functionality, see the folder 'Areas' within the source code, this section will align with those
 areas.
 
-## Caching
-### InternalCache
+### Caching
+#### InternalCache
 
 This internal class is responsible for caching Rules and the names and types ```Type``` of the condition evaluators used to evaluate the conditions.
 Interaction with the cache is through public methods on the **'ConditionEngine'**.
@@ -25,8 +25,8 @@ the rest. The combinations of ItemName, TenantID, and CultureID should enable yo
 #### CacheItem
 This is a simple wrapper that currenlty has one property: Value, the object to hold in cache.
 
-## Engine
-### ConditionEngine
+### Engine
+#### ConditionEngine
 This class is responsible for converting rules in JSON formatted strings into Rules, adding and fetching items from the **'InternalCache'**, interacting with the 
 internal **'EventAggregator'** to allow clients to register to receive events, publishing events via the **'EventAggregator'**, and initiating the rule evaluation 
 process.
@@ -34,7 +34,7 @@ process.
 The engine's primary tasks include the conversion of JSON into Rules and the creation of condition evaluators. It also serves as an API for the eventing and 
 caching aspects of the solution
 
-## Evaluators
+#### Evaluators
 Condition evaluators are used to evaluate, process the information stored within each conditions **'ToEvaluate'** property, usng the input data. For every 
 condition, an evaluator will be sought from cache. If the evaluator is not in cache, it will be created and added to cache. An open generic evaluator will be
 closed with the conditions ```typeof(TContext)```.
@@ -47,17 +47,17 @@ Evalutors requiring dependency injection can be registered with an IOC container
 request the evaluator from the IOC container when needed, instead of trying to create it, which would fail as the ConditionEngine does not act as an IOC 
 container.
 
-### PredicateConditionEvaluator
+#### PredicateConditionEvaluator
 This class is an implemtation of the ```ConditionEvaluatorBase<TContext>``` abstract class. Its purpose is to simply provide data to a compiled predicate 
 within the condition, and to return an **'EvaluationResult'** indicating success or failure to the containing **'ConditionSet**'.
 
-### RegexConditionEvaluator
+#### RegexConditionEvaluator
 This class is an implemtation of the ```ConditionEvaluatorBase<TContext>``` abstract class. The condition to be evaluated will contain the property path, 
 a regex pattern and any .net **'RegexOptions'** that the evaluator can use. The evaluator gets the data for the property specified in the condition and then 
 uses the .net **'Regex.IsMatch'** to evaluate the data. It returns an **'EvaluationResult'** indicating success or failure to the containing **'ConditionSet'**.
 
-## Events
-### EventAggregator
+### Events
+#### EventAggregator
 This internal class is responsible for managing **'EventSubscriptions'**, requesting dynamic event handlers from any registered with an IOC container and for 
 publishing rule and condition events. Interaction with the **'EventAggregator'** is via public methods on the **'ConditionEngine'**.
 
@@ -79,9 +79,9 @@ event handlers for each type of rule event.
 This is the base class that should be implemented when creating specific **'Condition'** events. The derived class ```Type``` acts as a marker in order to assign dedicated 
 event handlers for each type of condition event.
 
-## Rules
+### Rules
 
-### Rule
+#### Rule
 The Rule class is responsible for holding one or more **'ConditionSets'**, with each set comprised of one or multiple **'Condtions'**. When the rule's **'Evaluate'** method is 
 called from either the **'ConditionEngine'** or directly, the rule then delegates this call to each **'ConditionSet'** which in turn, calls the **'EvaluateWith'** method on each 
 condition within the set, honouring short-circuiting 'And' logic i.e., if a condition evaluaton fails, the next condition is not processed, with the failing **'ConditionResult'** 

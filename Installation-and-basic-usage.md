@@ -1,5 +1,5 @@
 <h3>
-<img src="https://raw.githubusercontent.com/code-dispenser/DevsRule/main/Assets/icon-32.png" align="center" height="48px"> Installing the NuGet package.
+<img src="https://raw.githubusercontent.com/code-dispenser/DevsRule/main/Assets/icon-64.png" align="center" height="48px"> Installing the NuGet package.
 </h3>
 
 Use either the NuGet package manager GUI or command line and install the appropriate version of the package **'DevsRule.Core'** available on 
@@ -14,7 +14,7 @@ Use either the NuGet package manager GUI or command line and install the appropr
 5. Evaluate the **'Rule'** 
 
 
-### Initialising the ConditionEngine
+### Initialising the condition engine
 The condition engine can be used either with or without an IOC container depending on your application's requirments.
 
 If your application requires the use of custom evaluators requiring constructor-injected arguments or necessitates the use of dynamic event handlers,
@@ -48,7 +48,7 @@ Without an IOC container and/or without using your own custom type factory:
 var conditionEngine = new ConditionEngine();
 ```
 
-### Creating a Rule
+### Creating a rule
 There are multiple ways to create a rule, for simple rules excluding the use of events, dependent on your programming style would be something like:
 
 ```
@@ -101,7 +101,7 @@ The minimal amount of JSON omitting properties that have defaults assigned if no
 ```
 **Note:** The simpliest way to create the JSON is by using the **'Rule.ToJsonString'** method which will output the JSON with all of the properties and defaults.
 
-### Adding the Rule to the Condition Engine
+### Adding the rule to the condition engine
 
 For rules in code:
 
@@ -123,7 +123,7 @@ conditionEngine.IngestRuleFromJson(jsonString)
 ```
 **'Note:'** Internally the IngestRuleFromJson method after converting the JSON to a rule calls the **'AddOrUpdateRule'** method.
 
-### Get the rule data for the Conditions.
+### Get the rule data for the conditions
 
 Either use the **'RuleDataBuilder'**:
 
@@ -137,7 +137,7 @@ var customerContext = new DataContext(DataStore.GetCustomer(1));
 var ruleData        = new RuleData(new DataContext[] { customerContext });
 ```
 
-### Evaluate the Rule
+### Evaluate the rule
 
 ```
 var ruleResult = await conditionEngine.EvaluateRule("DiscountRule", ruleData);
@@ -161,7 +161,7 @@ conditionEngine.AddOrUpdateRule(discountRule);
 */
 var ruleResult = await conditionEngine.EvaluateRule("DiscountRule", RuleDataBuilder.AddForAny(DataStore.GetCustomer(1)).Create());
 ```
-**Note:** You can use the condition engines **'ContainsRule'** method to check for the existence of a rule.
+**Note:** You can use the condition engines **'ContainsRule'** method to check for the existence of a rule
 ```
 var doesDiscountRuleExist = conditiionEngine.ContainsRule("DiscountRule"); 
 ```
@@ -173,7 +173,7 @@ The rules when added to, or fetched from the condition engines cache, use a cach
 no values are specified for respective optional parameters, **"All_Tenants"** and ***"en-GB"** will be used. In the example above the actual **'CacheKey'** used
 would have been **'DiscountRule_All_Tenants_en-GB'**
 
-### Examples of rules with multiple condition sets and/or condtions and/or events.
+### Examples of rules with multiple condition sets and/or condtions and/or events
 ```
 var storeCardRule = RuleBuilder.WithName("StoreCardApplicationMultipleContextRule")
                             .ForConditionSetNamed("AllRequirements")

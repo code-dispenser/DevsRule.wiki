@@ -1,8 +1,8 @@
-<h2>
+<h3>
 <img src="https://raw.githubusercontent.com/code-dispenser/DevsRule/main/Assets/icon-64.png" align="center" height="48px"> Specific Usage Details
-</h2>
+</h3>
 
-## DataContexts for Rule Conditions 
+### DataContexts for rule conditions 
 A **'Rule'** can have many **'ConditionSets**, a **'ConditionSet'** can have many **'Conditions'**, with each **'Condtions'** expecting an instance 
 of a some data ```Type```. The data type and/or instance of that type could be for one or more conditions. The way to assign specific instance of a data type
 to a specific condition is by setting the **'conditionName'** paramater of the **'DataContext'**.
@@ -52,7 +52,7 @@ default, be serializable using the default settings of the **'System.Text.Json'*
 string; the event handlers can then call **'TryGetData'** on the event to get a deserialized copy of the data (object).
 
 
-## Local and Dynamic Event Handlers
+### Local and dynamic event handlers
 
 Both **'Rule'** and **'Conditions'** can have an associated event. Events for the **'Rule'** level are created by implementing the **'RuleEventBase'**, for **'Conditions'**  
 you implment the **'ConditionEventBase'**. Both of these types of events can be handled by either a local event handler, a dynamic event handler or both.
