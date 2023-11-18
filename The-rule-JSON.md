@@ -14,15 +14,15 @@ respective properties.
 string   RuleName         // required
 string   TenantID         // optional, can be omitted, defaults to "All_Tenants"
 string   CultureID        // optional, can be omitted, defulats to "en-GB";
-string   FailureValue     // optional, defaults to String.Empty
-bool     IsEnabled        // optional, defaults to true;
+string   FailureValue     // optional, can be omitted, defaults to String.Empty
+bool     IsEnabled        // optional, can be omitted, defaults to true;
 object[] ConditionSets    // required
-object	 RuleEventDetails // optional, defaults to null
+object	 RuleEventDetails // optional, can be omitted, defaults to null
 ```
 ### JSON properties at the ConditionSet level
 ```
 string   ConditionSetName // required
-string   SetValue         // optional, defaults to String.Empty
+string   SetValue         // optional, can be omitted, defaults to String.Empty
 object[] Conditions       // required 
 ```
 
@@ -34,7 +34,7 @@ string ToEvaluate            // required
 string FailureMessage        // required
 string EvaluatorTypeName     // required
 bool   IsLambdaPredicate     // required
-object AdditionalInfo        // optional, can be omitted defaults to an empty Dictionary<string,string>,
+object AdditionalInfo        // optional, can be omitted, defaults to an empty Dictionary<string,string>,
 object ConditionEventDetails // optional, can be omitted, defaults to null
 ```
 
