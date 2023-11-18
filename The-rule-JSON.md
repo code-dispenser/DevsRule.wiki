@@ -2,7 +2,7 @@
 <img src="https://raw.githubusercontent.com/code-dispenser/DevsRule/main/Assets/icon-64.png" align="center" height="48px"> Rule JSON
 </h3>
 
-This section of the wiki provids some general details regarding the JSON used for the rules. As stated in other areas of the wiki, the
+This section of the wiki provides some general details regarding the JSON used for the rules. As stated in other areas of the wiki, the
 simpliest way to create the JSON is by coding the rule and then using the **'Rule.ToJsonString'** to get a JSON-formatted string
 which can then be saved to file or a database.
 
