@@ -63,7 +63,7 @@ public enum PublishMethod : int
 ```
 **Note:** **EventWhenType.Never** disables the event from being raised. The others, as their names suggest, cause the event to be raised/published on success, failure or on either.
 Events are raised once their repective result is known but prior to being returned. In the case of condition events the **'ConditionSet'** will raise the event before processing
-the next condition. For rule events, the event will be raised once the overall result is know but prior to returning the result to its caller.
+the next condition. For rule events, the event will be raised once the overall result is known but prior to returning the result to its caller.
 
 The **'PublishMethod'** as already mentioned in this wiki, determines whether or not the code should **'WaitForAll'** ```await Task.WhenAll```or just **'FireAndForget'** 
 ```_ = Task.Run``` when calling the event handlers. The default is **'FireAndForget'**, in both cases, any unhandled exceptions within the event handlers are just squashed.  
