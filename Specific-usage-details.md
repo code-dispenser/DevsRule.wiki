@@ -5,7 +5,7 @@
 This section of the wiki goes into greater detail regarding using the library components with specifics surrounding the creation of 
 custom evaluators, local and dynamic event handlers.
 
-## DataContexts for rule conditions 
+### DataContexts for rule conditions 
 A **'Rule'** can have many **'ConditionSets**, a **'ConditionSet'** can have many **'Conditions'**, with each **'Condition'** specifying a
 a data context/type during creation. The data type and/or instance of that type could be for one or more conditions. The way to assign a specific
 instance of a data type to a specific condition is by setting the **'conditionName'** paramater of the **'DataContext'**.
