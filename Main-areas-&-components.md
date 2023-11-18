@@ -1,5 +1,5 @@
 <h3>
-<img src="https://raw.githubusercontent.com/code-dispenser/DevsRule/main/Assets/icon-64.png" align="center" height="48px"> Main Areas & Components
+<img src="https://raw.githubusercontent.com/code-dispenser/DevsRule/main/Assets/icon-64.png" align="center" height="48px"> Summary
 </h3>
 
 This section of the wiki explains the various parts that make up the overall DevsRule library package as well as explain parts of
@@ -11,41 +11,43 @@ areas.
 ### Caching
 #### InternalCache
 
-This internal class is responsible for caching Rules and the names and types ```Type``` of the condition evaluators used to evaluate the conditions.
+This internal class is responsible for caching Rules and the names and types of the condition evaluators used to evaluate the conditions.
 Interaction with the cache is through public methods on the **'ConditionEngine'**.
 
 The internal caching is done via the use of a ```ConcurrentDictionary<CacheKey,CacheItem>```
 
 #### CacheKey
-This is a simple record type that uses the strings ItemName, TenantID, and CultureID to form a key for the cached item. Both TenantID and CultureID can be 
-safely ignored as if not specified will use the defaults of All_Tenants and en-GB respectively. The TenantID is for multitenant scenarios where you may want to
-store specific rules for specific tenants. CultureID is mainly for failure messages within conditions that you wish to use a specific language that differs from
-the rest. The combinations of ItemName, TenantID, and CultureID should enable you to create and store rules specific to your needs.
+This is a simple record type that uses the combintation of its properties (strings) **'ItemName''**, **'TenantID'**, and '**CultureID'** to form a key for the cached item. 
+Both **'TenantID'** and **'CultureID'** can be safely ignored as if not specified will use the defaults of **'All_Tenants'** and **'en-GB respectively'**. The **'TenantID'** 
+is for multitenant scenarios where you may want to store specific rules for specific tenants. **'CultureID'** is for failure messages within conditions that you wish to use a specific language for, that differs from
+the rest. The combinations of **'ItemName'**, **'TenantID'**, and **'CultureID'** should enable you to create and store rules specific to your needs.
 
 #### CacheItem
-This is a simple wrapper that currenlty has one property: Value, the object to hold in cache.
+This is a simple wrapper that currenlty has one property: **'Value'**, the object to hold in cache.
 
 ### Engine
 #### ConditionEngine
 This class is responsible for converting rules in JSON formatted strings into Rules, adding and fetching items from the **'InternalCache'**, interacting with the 
 internal **'EventAggregator'** to allow clients to register to receive events, publishing events via the **'EventAggregator'**, and initiating the rule evaluation 
-process.
+process. The **'ConditionEngine'** via a callback function can also interact with an ICO container for applications requiring dynamic event handling and/or
+customer evaluators requiring dependency injection.
 
 The engine's primary tasks include the conversion of JSON into Rules and the creation of condition evaluators. It also serves as an API for the eventing and 
 caching aspects of the solution
 
 #### Evaluators
-Condition evaluators are used to evaluate, process the information stored within each conditions **'ToEvaluate'** property, usng the input data. For every 
+Condition evaluators are used to evaluate and process the information stored within each conditions **'ToEvaluate'** property, usng the input data supplied. For every 
 condition, an evaluator will be sought from cache. If the evaluator is not in cache, it will be created and added to cache. An open generic evaluator will be
-closed with the conditions ```typeof(TContext)```.
+closed with the conditions required data type (TContext) ```typeof(TContext)```.
 
-Custom evaluators can be created, which can be either closed with a generic type or open. This is specified when registering the evaluator with the engine. 
-Custom evaluators can be implemenations of the ```ConditionEvaluatorBase<TContext>``` abstract class or the ```IConditionEvaluator<TContext>``` which the
-aforementioned abstract class inherits. The base class is the more useful of the two as it has helper methods for failure messages.
+Custom evaluators can be created as open or closed generic types and is registered accordinly with the engine. 
+Custom evaluators can be implemenations of the ```ConditionEvaluatorBase<TContext>``` abstract class or the ```IConditionEvaluator<TContext>``` interface which the
+aforementioned abstract class inherits. The base class is the more useful of the two as it has helper methods for replacing any tokens within the conditions failure 
+messages.
 
 Evalutors requiring dependency injection can be registered with an IOC container, however, these still need registering with the condition engine so it can
-request the evaluator from the IOC container when needed, instead of trying to create it, which would fail as the ConditionEngine does not act as an IOC 
-container.
+request the evaluator from the IOC container when needed. The ConditionEngine is not an IOC container and and as such cannot create evaluators requiring constructor
+injected properties.
 
 #### PredicateConditionEvaluator
 This class is an implemtation of the ```ConditionEvaluatorBase<TContext>``` abstract class. Its purpose is to simply provide data to a compiled predicate 
@@ -67,7 +69,7 @@ published. The publishing method refers to whether or not the code should **'Wai
 ```_ = Task.Run``` when calling the event handlers.  
 
 #### EventSubscription
-This class is returned when you subscribe to an event. Its only responsiblity is to enable unscribing from the event by calling its **'Dispose'** 
+This class is returned when you subscribe to an event. Its only responsiblity is to enable unsubscribing from the event by calling its **'Dispose'** 
 method or automatically if it goes out of scope. When subscribing to an event, you assign a handler to be used, and this is stored as a **'WeakReference'** 
 within the **'EventAggregator'** and managed accordingly.
 
@@ -82,7 +84,7 @@ event handlers for each type of condition event.
 ### Rules
 
 #### Rule
-The Rule class is responsible for holding one or more **'ConditionSets'**, with each set comprised of one or multiple **'Condtions'**. When the rule's **'Evaluate'** method is 
+The Rule class is responsible for holding one or more **'ConditionSets'**, with each set comprised of one or more **'Condtions'**. When the rule's **'Evaluate'** method is 
 called from either the **'ConditionEngine'** or directly, the rule then delegates this call to each **'ConditionSet'** which in turn, calls the **'EvaluateWith'** method on each 
 condition within the set, honouring short-circuiting 'And' logic i.e., if a condition evaluaton fails, the next condition is not processed, with the failing **'ConditionResult'** 
 returned to the rule.
@@ -95,7 +97,7 @@ Simple rules with only one **'ConditionSet'** and only one **'Condition'** can b
 adding **'Conditions'** to **'ConditionSets'** and then adding the **'ConditionSets'** to the rule. Alternatively, the **'RuleBuilder'** can be used to simplify the creation of
 rules.
 
-The rule has a **'ToJsonString'** method that returns the rule as a JSON formatted string (with pretty print and escaping options) that cam be used instead of manually creating 
+The rule has a **'ToJsonString'** method that returns the rule as a JSON formatted string (with pretty print and escaping options) that can be used instead of manually creating 
 JSON. If you are periodically checking a web API,file share or database for updated rules then you could create a simple console application for the creation and testing of rhe JSON rule
 prior to deploying them to the file share or database, for example.
 
@@ -109,7 +111,7 @@ scenarios.
 
 #### RuleResult
 The object returned from the rule's **'Evaluate'** method. 
-The rule result contains all information about the evaluation path, failure messages, exceptions, timeings and overral result (true or false). If it is a successful result and the 
+The rule result contains all information about the evaluation path, failure messages, exceptions, timings and overral result (true or false). If it is a successful result and the 
 successful **'ConditionSet'** had a value assigned to its **'SetValue'** property, this can be extracted from the result.
 
 The rule result contains the evaluation path/chain of all evaluated conditions' associated **'ConditionResults'** accessed via the **'EvaluationChanin'** property.
@@ -133,8 +135,9 @@ The condition class holds all of the information, excluding the instance data fo
 A condition can have associated **'EventDetails'**, and the event, whether for **'OnSuccess', 'OnFailure', 'OnSuccessOrFailure'** is raised once the **'ConditionResult'** is known but prior
 to the **'ConditionSet'** calling the next conditions **'EvaluateWith'** method, given a successful evaluation. If **'FireAndForget'** is used, there is no awaitng a completed Task,
 **'WaitForAll'** on the otherhand, will cause the **'ConditionSet'** to await the Task before trying the next condition.
-**Note:** This class cannot be directly created, the sealed classes **'PredicateCondition, RegexCondition' & CustomCondition** are used and wrap the condition class constructing it in the 
-desired manor.
+
+**Note:** The **'Condtion'** class is sealed with an internal constructor and as such cannot created directly. The classes **'PredicateCondition, RegexCondition' & CustomCondition** are used to 
+create the conditions with the appropriate values.
 
 #### PredicateCondition
 Used to create a **'Condition'** that will have a compiled lambda predicate.

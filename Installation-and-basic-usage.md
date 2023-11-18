@@ -28,7 +28,7 @@ each maintaining its own cache of rules if that better serves your purpose.
 One of the condition engine's constructors accepts a ```Func<Type,dynamic>``` to allow the condition engine to call the IOC container.
 
 Using the IOC container from the Microsoft.Extensions.DependencyInjection package, you can could register the condition engine as a singleton and
-wire the callback fuction up using:
+wire the callback function up using:
 ```     
 services.AddSingleton<ConditionEngine>(provider => new ConditionEngine(type => provider.GetRequiredService(type));
 ```
@@ -121,7 +121,7 @@ var jsonString = await . . .
 conditionEngine.IngestRuleFromJson(jsonString)
 
 ```
-**'Note:'** Internally the IngestRuleFromJson method after converting the JSON to a rule calls the **'AddOrUpdateRule'** method.
+**'Note:'** Internally the **'IngestRuleFromJson'** method after converting the JSON to a rule calls the **'AddOrUpdateRule'** method.
 
 ### Get the rule data for the conditions
 
@@ -169,7 +169,7 @@ var doesDiscountRuleExist = conditiionEngine.ContainsRule("DiscountRule");
 been assigned their default values. The **'TenantID'** is for multitenant-aware applications with the **'CultureID'** being used to differentiate any rules/condition
 failure messages that you want in different languages.
 
-The rules when added to, or fetched from the condition engines cache, use a cache key that is the combination of **'ItemName'**, **'TenantID'** and **'CultureID'**. If
+The rules when added to, or fetched from the condition engines cache, uses a cache key that is the combination of **'ItemName'**, **'TenantID'** and **'CultureID'**. If
 no values are specified for respective optional parameters, **"All_Tenants"** and ***"en-GB"** will be used. In the example above the actual **'CacheKey'** used
 would have been **'DiscountRule_All_Tenants_en-GB'**
 
@@ -208,3 +208,4 @@ var deviceProbeRule = RuleBuilder.WithName("DeviceHealthRule", EventDetails.Crea
 ```
 **Note:** Please also refer to the demo project included in the solution's souce code in the Git repo.
 Ideas and/or scenarios to make the demo project more realistic are welcomed, as is any feedback/contributions.
+
