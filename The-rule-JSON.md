@@ -158,7 +158,7 @@ d => d.ResponseTimeMs < 10 && d.ErrorCount < 3
 //was rewritten as
 d => ((d.ResponseTimeMs < 10) AndAlso (d.ErrorCount < 3))
 ``` 
-However, if your are manually creating the JSON, the orignal is should be fine. 
+However, if your are manually creating the JSON, the orignal should be fine. 
 
 ### ContextTypeName, EventTypeName & EvaluatorTypeName
 
@@ -184,7 +184,7 @@ More information about the exception handling logic can be found in the **Genera
 
 ### Rule.ToJsonString
 
-Depending on your environment, it may be a simple process to create a console application referencing any DLL's containing the data types. You canthen use that as 
+Depending on your environment, it may be a simple process to create a console application referencing any DLL's containing the data types. You can then use that as 
 a testbed for creating and testing rules, outputting the JSON using the **'Rule.ToJsonString'** method.
 
 This method has two optional parameters: 

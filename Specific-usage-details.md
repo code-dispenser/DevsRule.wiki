@@ -170,7 +170,7 @@ the **'Regex.IsMatch'** method to provide a true or false evaluation result for 
 conditions **'AdditionalInfo'** dictionary/property.
 
 When not using the **'RuleBuilder'**, you also have access to, two static **'Create'** methods on the **'RegexCondition'** that can simplify the creation of this type of 
-easier to create this type of condition. The **'Create'** method also allows using **'params'** argument to add further addional key-value pairs (string tuples) to
+condition. The **'Create'** method also allows using **'params'** argument to add further addional key-value pairs (string tuples) to
 the underlying dictionary for use with a custom regex evaluator.
 
 **Note:** Both of the **'Create'** methods will add the regex **'Pattern'** to the dictionary for the evaluator. If you use the public constructor, then you are responsible
@@ -197,7 +197,8 @@ was: ```"@{Name}, you do not qualify"``` and the Name property value was ```"Joh
 ```
     var failureMeassage = result ? string.Empty : base.BuildFailureMessage(condition.FailureMessage, data!, MessageRegex);
 ```
-
+**Note:** The **'MessageRegex'** shown in the method parameter above, is a static compiled regex pattern property of the **ConditionEvaluatorBase**, used to match the token.
+This can be replaced with your own pattern if you want to change the token scheme used.
 
 **Note:** The main requirement for an evaluator is that it return an **'EvaluationResult'** to its containing **'ConditionSet'**.
 ```
@@ -251,6 +252,12 @@ For example:
 ```
     public class MyCustomGenericPredicateConditionEvaluator<TContext> : ConditionEvaluatorBase<TContext>
     {
+        private readonly ISomeType _injectedType;
+
+        public MyCustomGenericPredicateConditionEvaluator(ISomeType injectedType)
+            
+            => _injectedType = injectedType;
+        
         public override async Task<EvaluationResult> Evaluate(Condition<TContext> condition, TContext data, CancellationToken cancellationToken, string tenantID) {/../}
     }
     /*
