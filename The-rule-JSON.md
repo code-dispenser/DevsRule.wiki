@@ -177,8 +177,7 @@ The algorithm simply adds a '.' to the start of the name (if there is no dots an
 For **EvaluatorTypeName**, it differs in that you need to register the name that you wish to use as well as its type. When a rule is being evaluated, the **'ConditionSet'** will
 request an evaluator from the **'ConditionEngine'** (or more precisely via the delegate) using the **'Condition.EvaluatorTypeName'**. If an evaluator with this name is not
 in cache and/or cannot be created an exception of type **MissingConditionEvaluatorException** will be raised, causing the condition set to pass a failing **ConditionResult**
-containing the exception up the chain. In this instance if this was the first **'ConditionSet'** of many in a rule, the **'Rule'** would continue with the next **'ConditionSet'**. The
-final **'ResultResult'** will contain any exceptions that occured during evaluation, as do the intermediary **'ConditionResults'**.
+containing the exception up the chain. 
 
 More information about the exception handling logic can be found in the **General guidance** section of this wiki.
 
