@@ -2,7 +2,7 @@
 <img src="https://raw.githubusercontent.com/code-dispenser/DevsRule/main/Assets/icon-64.png" align="center" height="48px"> Rule JSON
 </h3>
 
-This section of the wiki provids some general details regarding the JSON used for the rules. As stated in other areas of the wiki, the
+This section of the wiki provides some general details regarding the JSON used for the rules. As stated in other areas of the wiki, the
 simpliest way to create the JSON is by coding the rule and then using the **'Rule.ToJsonString'** to get a JSON-formatted string
 which can then be saved to file or a database.
 
@@ -14,15 +14,15 @@ respective properties.
 string   RuleName         // required
 string   TenantID         // optional, can be omitted, defaults to "All_Tenants"
 string   CultureID        // optional, can be omitted, defulats to "en-GB";
-string   FailureValue     // optional, defaults to String.Empty
-bool     IsEnabled        // optional, defaults to true;
+string   FailureValue     // optional, can be omitted, defaults to String.Empty
+bool     IsEnabled        // optional, can be omitted, defaults to true;
 object[] ConditionSets    // required
-object	 RuleEventDetails // optional, defaults to null
+object	 RuleEventDetails // optional, can be omitted, defaults to null
 ```
 ### JSON properties at the ConditionSet level
 ```
 string   ConditionSetName // required
-string   SetValue         // optional, defaults to String.Empty
+string   SetValue         // optional, can be omitted, defaults to String.Empty
 object[] Conditions       // required 
 ```
 
@@ -34,7 +34,7 @@ string ToEvaluate            // required
 string FailureMessage        // required
 string EvaluatorTypeName     // required
 bool   IsLambdaPredicate     // required
-object AdditionalInfo        // optional, can be omitted defaults to an empty Dictionary<string,string>,
+object AdditionalInfo        // optional, can be omitted, defaults to an empty Dictionary<string,string>,
 object ConditionEventDetails // optional, can be omitted, defaults to null
 ```
 
@@ -63,7 +63,7 @@ public enum PublishMethod : int
 ```
 **Note:** **EventWhenType.Never** disables the event from being raised. The others, as their names suggest, cause the event to be raised/published on success, failure or on either.
 Events are raised once their repective result is known but prior to being returned. In the case of condition events the **'ConditionSet'** will raise the event before processing
-the next condition. For rule events, the event will be raised once the overall result is know but prior to returning the result to its caller.
+the next condition. For rule events, the event will be raised once the overall result is known but prior to returning the result to its caller.
 
 The **'PublishMethod'** as already mentioned in this wiki, determines whether or not the code should **'WaitForAll'** ```await Task.WhenAll```or just **'FireAndForget'** 
 ```_ = Task.Run``` when calling the event handlers. The default is **'FireAndForget'**, in both cases, any unhandled exceptions within the event handlers are just squashed.  
