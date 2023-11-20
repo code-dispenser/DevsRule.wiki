@@ -169,11 +169,9 @@ var doesDiscountRuleExist = conditiionEngine.ContainsRule("DiscountRule");
 been assigned their default values. The **'TenantID'** is for multitenant-aware applications with the **'CultureID'** being used to differentiate any rules/condition
 failure messages that you want in different languages.
 
-The rules when added to, or fetched from the condition engines cache, uses a cache key that is the combination of **'ItemName'**, **'TenantID'** and **'CultureID'**. If
-no values are specified for respective optional parameters, **"All_Tenants"** and ***"en-GB"** will be used. In the example above the actual **'CacheKey'** used
-would have been **'DiscountRule_All_Tenants_en-GB'**
+The rules when added to, or fetched from the condition engines cache, uses a cache key that is the combination of **'ItemName'**, **'TenantID'** and **'CultureID'**. If no values are specified for the respective optional parameters, **"All_Tenants"** and ***"en-GB"** will be used. In the example above the actual **'CacheKey'** used would have been **'DiscountRule_All_Tenants_en-GB'**
 
-### Examples of rules with multiple condition sets and/or condtions and/or events
+### Examples of rules with multiple condition sets and/or conditions and/or events
 ```
 var storeCardRule = RuleBuilder.WithName("StoreCardApplicationMultipleContextRule")
                             .ForConditionSetNamed("AllRequirements")
