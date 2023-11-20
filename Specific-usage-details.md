@@ -66,8 +66,10 @@ on the event to get a deserialized copy of the data (object).
 
 #### Events
 
-Both **'Rule'** and **'Conditions'** can have an associated event. Events at the **'Rule'** level are created by implementing the **'RuleEventBase'**,and for **'Conditions'**  
-you implment the **'ConditionEventBase'**. Both of these types of events can be handled by either a local event handler, a dynamic event handler or both.
+Both **'Rule'** and **'Conditions'** can have an associated event. Events at the **'Rule'** level are created by implementing the **'RuleEventBase'**,and for **'Conditions'** you implment the **'ConditionEventBase'**. Both of these types of events can be handled by either a local event handler, a dynamic event handler or both.
+
+**Note:** If you specify the wrong type of event i.e you create an event using RuleEventBase but specify in the rule that it is for a **'Condition'** or vice versa, the
+event will not be able to be created due to the differing constructors. No exceptions are raised, and processing just continues without raising the event.
 
 The types created by the implementaion of the specific base type merely act as markers so you can create specific events for specific rules or conditions, for exampe:
 
