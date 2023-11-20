@@ -30,3 +30,47 @@ condition evaluation returns an **'EvaluationResult'** to the calling **'Conditi
 The rationale behind the logic was to cater for scenarios where you may be processing something in **ConditionSet** one which is the primary 'Something', but may fail, for example, contacting something over the network or internet within a custom evaluator.**'ConditionSet'** two serves as a secondary evaluation path. In these scenarios it may not be appropriate to just stop processing on an error in the first condition within the first set. This logic will undoubtedly not be favourable to everyone, but I am open to suggestions, and potentially, configuration options could be added to determine this runtime behaviour.
 
 **Note:** Regarding events. The base event types for rules and conditions both have an **'ExcecutionExceptions'** property that gets populated with any exceptions that have occurred so the event handler can take any appropriate actions. Please also note that in the event that, for example, you assign the wrong event type to either the **'Rule'** or **'Condition'**, this would cause an exception, however, in this instance the event would not be able to be created, and as such is just squashed. If you find events that are not being handled, it is most likely due to the event not being raised/published due to erroneous configurations.
+
+### Enums in predicate lambda conditions
+
+Currently enumerated types are not directly supported within a predicate lambda expression. The workaround is to use **'ToString()'** on the enumerated type and test against the enumerated types descriptive name for example:
+```
+public enum CustomerType : int
+{
+    Ordinary   = 0,
+    Student    = 1,
+    Pensioner  = 2,
+    Subscriber = 3
+}
+
+var customerCondition = new PredicateCondition<Customer>("TypeCondition", c => c.CustomerType.ToString() == "Subscriber", "You need to be a subscriber to access this section");
+
+```
+
+### Use the builders and/or static methods
+
+#### EventDetails
+
+To configure an event for either a **'Rule'** or a **'Condition'** you need to assign **'EventDetails'** to the respective entity. The event details has a static```EventDetails.Create<TEvent>``` method for the creation of event details. The **'TEvent'** is the event that your create by either implementing the **'RuleEventBase'** or **'ConditionEventBase'**. The **'Create'** has two parameters, both enums, **'EventWhenType'** and **'PublishMethod'** which by default, if not assigned are set to **'EventWhenTypw.OnSuccessOrFailure'** and **'PublishMethod.FireAndForget'**. 
+
+**Note:** Ensure that you set the correct event type to either the **Rule** or **Condition** when using events.
+
+**Rules**, **ConditionSets** and **Conditions** can all be created individually and combined or created via builders. To keep the snippet short an example of adding eventing details to a condition or rule is as follows:
+
+```
+var condition = new PredicateCondition<OrderView>("DiscountCondition",o => o.PurchaseAmount > 200.00M, "A purchase amount of @{PurchaseAmount} does not qualify for a discount",
+                                                  EventDetails.Create<DiscountConditionEvent>(EventWhenType.OnSuccess,PublishMethod.FireAndForget));
+
+var rule = new Rule("DiscountRule","0.00M",EventDetails.Create<DiscountRuleCondition>(EventWhenType.OnSuccessOrFailure,PublishMethod.FireAndForget));
+```
+Using the **'RuleBuilder'** to create the whole rule would be:
+```
+ var rule = RuleBuilder.WithName("DiscountRule",EventDetails.Create<DiscountRuleEvent>(EventWhenType.OnSuccessOrFailure,PublishMethod.FireAndForget))
+                       .ForConditionSetNamed("CustomerDiscount", "0.15M")
+                             .WithPredicateCondition<OrderView>("DiscountCondition",o => o.PurchaseAmount > 200.00M, "A purchase amount of @{PurchaseAmount} does not qualify for a discount,
+							        EventDetails.Create<DiscountConditionEvent>(EventWhenType.OnSuccess,PublishMethod.FireAndForget));
+                       .WithFailureValue("0.00M")
+                       .CreateRule();
+```
+**Note:** With multiple condition sets when using a returned value, suchas discount rate as of the example above, each condition set can have a **'SetValue'**. In a multi-set scenario it is the **'SetValue'** of the successful set that is used to set the **'SuccessValue'** the returned **'RuleResult**. Please take this into account when creating rules as the order of the condition will likely be of importance to you.
+**'ConditionSets'** and **'Conditions'** are evaluated in the order that they are added.
