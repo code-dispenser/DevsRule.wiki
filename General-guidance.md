@@ -74,3 +74,136 @@ Using the **'RuleBuilder'** to create the whole rule would be:
 ```
 **Note:** With multiple condition sets when using a returned value, suchas discount rate as of the example above, each condition set can have a **'SetValue'**. In a multi-set scenario it is the **'SetValue'** of the successful set that is used to set the **'SuccessValue'** the returned **'RuleResult**. Please take this into account when creating rules as the order of the condition will likely be of importance to you.
 **'ConditionSets'** and **'Conditions'** are evaluated in the order that they are added.
+
+#### RuleBuilder
+
+The **'RuleBuilder'** allows you to create rules with any number of **'ConditionSets'** and **'Conditions'**, comprising of any of the available **'Condition'** types, to be evaluated by both the built-in and/or custom evaluators.
+Below are some examples taken from the scenarios within the source code availabe from the [Git repository](https://github.com/code-dispenser/DevsRule).
+
+```
+var storeCardRule = RuleBuilder.WithName("StoreCardApplicationMultipleContextRule")
+                        .ForConditionSetNamed("AllRequirements")
+                            .WithPredicateCondition<Customer>("AgeRequirement", c => new DateTime(c.DOB.Year, c.DOB.Month, c.DOB.Day).AddYears(18) < DateTime.Now, "You must be over 18 to apply")
+                            .AndPredicateCondition<Address>("CountryRequirement", a => a.Country == "United Kingdom", "You must be a resident of the United Kingdom")
+                            .AndPredicateCondition<OrderHistoryView>("OrderRequirement", o => o.TotalOrders > 5, "You must have made at least five purchases")
+                        .WithoutFailureValue()
+                        .CreateRule();
+
+
+var deviceProbeRule = RuleBuilder.WithName("DeviceHealthRule", EventDetails.Create<DeviceRuleEvent>(EventWhenType.OnSuccessOrFailure, PublishMethod.WaitForAll))
+                            .ForConditionSetNamed("ProbeHealth")
+                                .WithPredicateCondition<Probe>("ProbeCondition", d => d.ResponseTimeMs < 10 && d.ErrorCount < 3, "Probe ID: @{ProbeID} is starting to fail")
+                                .AndCustomCondition<Probe>("ValueCondition", "CalibrationTest", "Probe outside of expected norm", "ProbeValueConditionEvaluator",
+                                                                new Dictionary<string, string> { ["MeanValue"]="50", ["MinValue"]="20", ["MaxValue"]="80" })
+                                .AndPredicateCondition<Probe>("BatteryCondition", d => d.BatteryLevel >= 5, "Low battery",
+                                                                EventDetails.Create<DeviceConditionEvent>(EventWhenType.OnFailure, PublishMethod.WaitForAll))
+                                .WithoutFailureValue()
+                                .CreateRule();
+
+var discountRateRule = RuleBuilder.WithName("BaseCustomerDiscountRateRule")
+                            .ForConditionSetNamed("StudentRate", "0.10")
+                                .WithPredicateCondition<Customer>("IsStudent", c => c.CustomerType.ToString() == "Student", "Customer @{CustomerName} is not a student")
+                            .OrConditionSetNamed("PensionerRate", "0.15")
+                                .WithPredicateCondition<Customer>("IsPensioner", c => c.CustomerType.ToString() == "Pensioner", "Customer @{CustomerName} is not a pensioner")
+                            .OrConditionSetNamed("SubscriberRate", "0.20")
+                                .WithPredicateCondition<Customer>("IsSubscriber", c => c.CustomerType.ToString() == "Subscriber", "Customer @{CustomerName} is not a paid subscriber")
+                            .WithFailureValue("0.00")
+                            .CreateRule();
+```
+Not taken from the demo project but shows how you might include the **'RegexCondition'** in a rule, perhaps as part of a set of rules to be chained together:
+```
+var formattingRule = RuleBuilder.WithName("ClientDataCheckRule")
+                                    .ForConditionSetNamed("FormatChecks")
+                                        .WithRegexCondition<Client>("FirstNameCheck", c => c.FirstName, "^(?=.{2,50}$)[A-Z]+[''\\- ]?[A-Za-z]*[''\\- ]?[A-Za-z]+$",
+                                                                    "Names should be between 2 and 50 characters in length with no spaces, only a single apostrophe or hypen is permitted.")
+                                        .AndRegexCondition<Client>("SurnameCheck", c => c.Surname, "^(?=.{2,50}$)(?!.* {2})(?!.*-{2})[A-Z]+[''\\- ]?[A-Za-z]*[A-Za-z\\- ]+[A-Za-z]+$",
+                                                                    "Surnames should be between 2 and 50 characters in length,no double spaces, apostrophes or hyphens are permitted.")
+                                        .AndRegexCondition<Client>("NINOCheck", c => c.NINO, "^(?:[A-CEGHJ-PR-TW-Z]){1}(?:[A-CEGHJ-NPR-TW-Z]){1}(?:[0-9]){6}(?:[A-DFM]){0,1}$", "Must be a valid National Insurance Number")
+                                .WithoutFailureValue()
+                                .CreateRule();
+```
+**Note:** The **'RegexCondition'** uses a lambda expression that allows you to specify the property, used by the regex. This is stored as a property path (string) in the underlying conditions **'ToEvaluate'** property with the conditions **'IsLambdaPredicte'** property being set to false. If for example the Client object had an Address object as a property, with the Address object having a Town property that you wanted to check with a regular expression then in code you code write ```c => c.Address.Town``` and the corresponding property path stored in the **'ToEvaluate'** property would be **'Address.Town'**, the source object Client in this instance, is not part of the path.
+
+The JSON equivalent for this rule would be:
+```
+{
+  "RuleName": "ClientDataCheckRule",
+  "ConditionSets": [
+    {
+      "ConditionSetName": "FormatChecks",
+      "SetValue": "",
+      "Conditions": [
+        {
+          "ConditionName": "FirstNameCheck",
+          "ContextTypeName": "Client",
+          "ToEvaluate": "FirstName",
+          "FailureMessage": "Names should be between 2 and 50 characters in length with no spaces, only a single apostrophe or hypen is permitted.",
+          "EvaluatorTypeName": "RegexConditionEvaluator",
+          "IsLambdaPredicate": false,
+          "AdditionalInfo": {
+            "Pattern": "^(?=.{2,50}$)[A-Z]+[''\\- ]?[A-Za-z]*[''\\- ]?[A-Za-z]+$"
+          }
+        },
+        {
+          "ConditionName": "SurnameCheck",
+          "ContextTypeName": "Client",
+          "ToEvaluate": "Surname",
+          "FailureMessage": "Surnames should be between 2 and 50 characters in length,no double spaces, apostrophes or hyphens are permitted.",
+          "EvaluatorTypeName": "RegexConditionEvaluator",
+          "IsLambdaPredicate": false,
+          "AdditionalInfo": {
+            "Pattern": "^(?=.{2,50}$)(?!.* {2})(?!.*-{2})[A-Z]+[''\\- ]?[A-Za-z]*[A-Za-z\\- ]+[A-Za-z]+$"
+          }
+        },
+        {
+          "ConditionName": "NINOCheck",
+          "ContextTypeName": "Client",
+          "ToEvaluate": "NINO",
+          "FailureMessage": "Must be a valid National Insurance Number",
+          "EvaluatorTypeName": "RegexConditionEvaluator",
+          "IsLambdaPredicate": false,
+          "AdditionalInfo": {
+            "Pattern": "^(?:[A-CEGHJ-PR-TW-Z]){1}(?:[A-CEGHJ-NPR-TW-Z]){1}(?:[0-9]){6}(?:[A-DFM]){0,1}$"
+          }
+        }
+      ]
+    }
+  ]
+}
+
+```
+#### RuleDataBuilder
+
+The **'RuleDataBuilder'** is used to create an array of **'DataContext'** objects that are held within a **'RuleData'** object. This **'RuleData'** is passed into either the **'ConditionEngine.EvaluateRule'**, **'Rule.Evaluate'** and/or the **'ConditionSet.EvaluateConditions'** methods dependent on your chosen entry point.
+The **'Condition.EvaluateWith'** methods accepts a single instance of the data type as specified in the conditions **'ContextType'** property.
+
+You can either associate a specific instance of the reequired data type to the expecting condition or have the instance of the data type used for any condition expecting that data type, or a combination of both.
+
+Please see the section [DataContexts for rule conditions](https://github.com/code-dispenser/DevsRule/wiki/Specific-usage-details#datacontexts-for-rule-conditions) on the 'Specific usage details' page for more details
+
+The regex rule example shown earlier expects the same instance of the data type for all conditions, so in this instance it is not necessary to specify any named condition as the data is good for all. Using the DataRuleBuilder be:
+```
+
+var ruleData = RuleDataBuilder.AddForAny(clientData).Create();
+// And then
+var ruleResult = await conditionEngine.EvaluateRule("ClientDataCheckRule",ruleData) 
+// Or
+var ruleResult = await formattingRule.Evaluate(conditionEngine.GetEvaluatorByName,ruleData, conditionEngine.EventPublisher);
+// Or
+var conditionResult = await formatCheckConditionSet.EvaluateConditions(conditionEngine.GetEvaluatorByName,ruleData, conditionEngine.EventPublisher, cancellationToken);
+
+```
+For the **'storeCardRule'** shown earlier, which had three conditions each with a different data type. As there were no two conditions requiring the same data type, or more specifically, requiring a specific instance of the data type, the **'AddForAny'** and **AndForAny** methods are fine, but you could also use named contexts:
+```
+var ruleData = RuleDataBuilder.AddForAny(customerData)
+                              .AndForAny(addressData)
+                              .AndForAny(orderHistoryData).Create();
+// Or written as
+
+var ruleData = RuleDataBuilder.AddForCondition("AgeRequirement",customerData)
+                              .AndForCondition("CountryRequirement",addressData)
+                              .AndForCondition("OrderRequirement", orderHistoryData).Create();
+
+```
+**Note:** In the examples above I used **'conditionEngine.GetEvaluatorByName'** and **'conditionEngine.EventPublisher'** as arguments for the evaluate methods, both of the specified methods on the **ConditionEngine** satisfied the public delegate, used in the methods paramters.
+
