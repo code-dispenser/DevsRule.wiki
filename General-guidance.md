@@ -27,9 +27,9 @@ If an exception occurs during the evaluation of a condition, the exception is ad
 **Note:** Given that you can create custom condition evaluators, if an exception occurs within your custom evaluator, it is for you to decide how to proceed. Each 
 condition evaluation returns an **'EvaluationResult'** to the calling **'ConditionSet'**. For example, you could handle the exception but return an **'EvaluationResult'** with its **'IsSuccess'** set to **true**, but with its **'Exception'** property containing the error. This exception would eventually bubble up to and be contained within the **'RuleResults'** list of exceptions.
 
-The rationale behind the logic was to cater for scenarios where you may be processing something in **ConditionSet** one which is the primary 'Something', but may fail, for example, contacting something over the network or internet within a custom evaluator.**'ConditionSet'** two serves as a secondary evaluation path. In these scenarios it may not be appropriate to just stop processing on an error in the first condition within the first set. This logic will undoubtedly not be favourable to everyone, but I am open to suggestions, and potentially, configuration options could be added to determine this runtime behaviour.
+The rationale behind the logic was to cater for scenarios where you may be processing something in **ConditionSet** one which is the primary 'Something', that often may fail for reasons outside of your control. For example, when contacting something over the network or internet via a custom evaluator, in this instance **'ConditionSet'** two serves as a secondary evaluation path. In these scenarios it may not be appropriate to just stop processing on an error in the first condition within the first set. This logic will undoubtedly not be favourable to everyone, but I am open to suggestions, and potentially, configuration options could be added to determine this runtime behaviour.
 
-**Note:** Regarding events. The base event types for rules and conditions both have an **'ExcecutionExceptions'** property that gets populated with any exceptions that have occurred so the event handler can take any appropriate actions. Please also note that in the event that, for example, you assign the wrong event type to either the **'Rule'** or **'Condition'**, this would cause an exception, however, in this instance the event would not be able to be created, and as such is just squashed. If you find events that are not being handled, it is most likely due to the event not being raised/published due to erroneous configurations.
+**Note:** Regarding events. The base event types for rules and conditions both have an **'ExcecutionExceptions'** property that gets populated with any exceptions that have occurred so the event handler can take any appropriate actions. Please also note that in the event, for example you assign the wrong event type to the **'Rule'** or **'Condition'**, this would cause an exception, however, in this instance the event would not be able to be created, and as such is just squashed. If you find events that are not being handled it is most likely due to the event not being raised/published due to erroneous configurations.
 
 ### Enums in predicate lambda conditions
 
@@ -55,7 +55,7 @@ To configure an event for either a **'Rule'** or a **'Condition'** you need to a
 
 **Note:** Ensure that you set the correct event type to either the **Rule** or **Condition** when using events.
 
-**Rules**, **ConditionSets** and **Conditions** can all be created individually and combined or created via builders. To keep the snippet short an example of adding eventing details to a condition or rule is as follows:
+**Rules**, **ConditionSets** and **Conditions** can all be created individually and combined or created via builders, examples of adding eventing details to a condition or rule:
 
 ```
 var condition = new PredicateCondition<OrderView>("DiscountCondition",o => o.PurchaseAmount > 200.00M, "A purchase amount of @{PurchaseAmount} does not qualify for a discount",
@@ -72,7 +72,7 @@ Using the **'RuleBuilder'** to create the whole rule would be:
                        .WithFailureValue("0.00M")
                        .CreateRule();
 ```
-**Note:** With multiple condition sets when using a returned value, suchas discount rate as of the example above, each condition set can have a **'SetValue'**. In a multi-set scenario it is the **'SetValue'** of the successful set that is used to set the **'SuccessValue'** the returned **'RuleResult**. Please take this into account when creating rules as the order of the condition will likely be of importance to you.
+**Note:** With multiple condition sets when using a returned value, such as discount rate as of the example above, each condition set can have a **'SetValue'**. In a multi-set scenario it is the **'SetValue'** of the successful set that is used to set the **'SuccessValue'** of the returned **'RuleResult**. Please take this into account when creating rules as the order of the condition will likely be of importance to you.
 **'ConditionSets'** and **'Conditions'** are evaluated in the order that they are added.
 
 #### RuleBuilder
@@ -122,7 +122,7 @@ var formattingRule = RuleBuilder.WithName("ClientDataCheckRule")
                                 .WithoutFailureValue()
                                 .CreateRule();
 ```
-**Note:** The **'RegexCondition'** uses a lambda expression that allows you to specify the property, used by the regex. This is stored as a property path (string) in the underlying conditions **'ToEvaluate'** property with the conditions **'IsLambdaPredicte'** property being set to false. If for example the Client object had an Address object as a property, with the Address object having a Town property that you wanted to check with a regular expression then in code you code write ```c => c.Address.Town``` and the corresponding property path stored in the **'ToEvaluate'** property would be **'Address.Town'**, the source object Client in this instance, is not part of the path.
+**Note:** The **'RegexCondition'** uses a lambda expression that allows you to specify the property, used by the regex. This is stored as a property path (string) in the underlying conditions **'ToEvaluate'** property with the conditions **'IsLambdaPredicte'** property being set to false. If for example the Client object had an Address object as a property, with the Address object having a Town property that you wanted to check with a regular expression then your code would be ```c => c.Address.Town``` and the corresponding property path stored in the **'ToEvaluate'** property would be **'Address.Town'**, the source object Client in this instance, is not part of the path.
 
 The JSON equivalent for this rule would be:
 ```
@@ -181,9 +181,8 @@ You can either associate a specific instance of the reequired data type to the e
 
 Please see the section [DataContexts for rule conditions](https://github.com/code-dispenser/DevsRule/wiki/Specific-usage-details#datacontexts-for-rule-conditions) on the 'Specific usage details' page for more details
 
-The regex rule example shown earlier expects the same instance of the data type for all conditions, so in this instance it is not necessary to specify any named condition as the data is good for all. Using the DataRuleBuilder be:
+The regex rule example shown earlier expects the same instance of the data type for all conditions, so in this instance it is not necessary to specify any named condition as the data is good for all. Using the DataRuleBuilder, the code would be:
 ```
-
 var ruleData = RuleDataBuilder.AddForAny(clientData).Create();
 // And then
 var ruleResult = await conditionEngine.EvaluateRule("ClientDataCheckRule",ruleData) 
