@@ -10,10 +10,10 @@ A **'Rule'** can have many **'ConditionSets**, a **'ConditionSet'** can have man
 a data context/type during creation. The data type and/or instance of that type could be for one or more conditions. The way to assign a specific
 instance of a data type to a specific condition is by setting the **'conditionName'** paramater of the **'DataContext'**.
 
-Assuming a **'ConditionSet'** had four **'Conditions**' with the following types ConditionA&lt;Customer&gt; ConditionBA&lt;Customer&gt; 
+Assuming a **'ConditionSet'** had four **'Conditions**' with the following types ConditionA&lt;Customer&gt; ConditionB&lt;Customer&gt; 
 ConditionC&lt;Supplier&gt; and ConditionD&lt;Supplier&gt;
 
-Assuming ConditionA wants the data for customer one, ConditionB the data for customer two, with ConditionC and ConditionB wanting the data
+Assuming ConditionA wants the data for customer one, ConditionB the data for customer two, with ConditionC and ConditionD wanting the data
 for supplier one.
 
 **Note:** The contexts are not order specific.
