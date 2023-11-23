@@ -209,8 +209,7 @@ var ruleData = RuleDataBuilder.AddForCondition("AgeRequirement",customerData)
 
 ### Rule chaining
 
-Within the namesapce **'DevsRule.Core.Common.Extensions'** there a few ready made extension methods that you can use to chain results together based on whether the prior rule was successful or not, aptly named **'OnSuccess'** and **'OnFailure'**. There are varous overloads that except the next rule to process, and/or take an **Action<RuleResult** that allow you to do
-some sort of processing inbetween the call to the next rule evaluation. 
+Within the namesapce **'DevsRule.Core.Common.Extensions'** there are extension methods that you can use to chain results together based on whether the prior rule was successful or not, aptly named **'OnSuccess'** and **'OnFailure'**. There are various overloads that except the next rule to process, and/or take an **Action&lt;RuleResult&gt;** that allow you to do some sort of processing in-between the call to the next rule evaluation. 
 
 Example from the demo project included in repo:
 ```
@@ -228,9 +227,9 @@ var deviceResult = await _conditionEngine.EvaluateRule("DeviceHealthRule", prima
 ```
 
 In the above example I have used a lambda expression block. The evaluation returns false so the OnFailure block is run, not the the OnSuccess block.
-In this instance I needed to nest the next rule, as had the first rule succeeded, if the inner OnSuccess was at the at the same level as the first OnSuccess, that would have run as well. Chaining allows for branching and returning back to the main path.
+In this instance I needed to nest the next rule, as had the first rule succeeded, and the inner OnSuccess was at the at the same level as the first OnSuccess, then that would have run as well. Chaining allows for branching and returning back to the main path.
 
-The **'RuleResult'** flows through each chained expression with any additional processed rules being added to the **'RuleResult.RuleResultChain'** property, i.e the last **'RuleResult'** with have its **'RuleResultChain'** property to the previous rule.
+The **'RuleResult'** flows through each chained expression with any additional processed rules being added to the **'RuleResult.RuleResultChain'** property, i.e the last **'RuleResult'** will have its **'RuleResultChain'** property set to the previous rule.
 
 ```
 var ruleResult = await _conditionEngine.EvaluateRule("RuleOne", ruleOneData)
@@ -240,4 +239,4 @@ var ruleResult = await _conditionEngine.EvaluateRule("RuleOne", ruleOneData)
                             .OnFailure(result => Console.Out.WriteLineAsync(result.RuleName);
 ```
 
-Using the pseudo example above, if rule one succeeded rule two would run, if rule two succeed rule three would run, if all succeeded no message would be printed and the ruleResult would hold the name of RuleFour with the **RuleResultChain** property holding the **RuleResult** for RuleThree and so on. If however any rule had failed the OnSuccess calls would then be skipped and the OnFailure would have printed out the RuleName of the failing rule. Keep this in mind when buiding chains with more than one success and failure calls, as you may need to nest certain paths so rules do not get run unexpectedly i.e in the above example the OnFailure may have been a call to evaluate another rule if RuleFour failed, however if any rule had failed it would have been run.
+Using the pseudo example above, if rule one succeeded rule two would run, if rule two succeeded rule three would run, if all succeeded no message would be printed and the ruleResult would hold the name of RuleFour with the **RuleResultChain** property holding the **RuleResult** for RuleThree and so on. If however any rule had failed the OnSuccess calls would then be skipped and the OnFailure would have printed out the RuleName of the failing rule. Keep this in mind when buiding chains with more than one success and failure calls, as you may need to nest certain paths so rules do not get run unexpectedly i.e in the above example the OnFailure may have been a call to evaluate another rule if RuleFour failed, however if any other rule had failed it would also have been run, which may not have been the desired action.
