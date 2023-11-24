@@ -110,6 +110,8 @@ Local handlers are registered with the **'ConditionEngine'** to receive the even
 When subscribing to receive an event you will be returned an **'EventSubscription'** for each event subscribed to. You can use this subscription to stop
 receiving the associated event by calling its **'Dispose'** method at any time.
 
+**Note:** Keep a reference to the **'EventSubscription'** as the event system uses a **'WeakReference'** to avoid potential memory leaks. Once the **'EventSubscription'** goes out of scope or you call dispose the registered handler will be removed.
+
 #### Creating and registering dynamic event handlers to receive the event
 
 Dynamic event handlers differ from the local handlers in that they are not part of any form or viewmodel, they are standalone classes that get instantiated
