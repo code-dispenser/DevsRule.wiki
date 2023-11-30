@@ -31,6 +31,10 @@ Using the IOC container from the Microsoft.Extensions.DependencyInjection packag
 wire the callback function up using:
 ```     
 services.AddSingleton<ConditionEngine>(provider => new ConditionEngine(type => provider.GetRequiredService(type));
+
+// Or if you want to use the interface
+
+services.AddSingleton<IConditionEngine,ConditionEngine>(provider => new ConditionEngine(type => provider.GetRequiredService(type)))
 ```
 
 Or using Autofac (as shown):
@@ -41,6 +45,14 @@ builder.Register<ConditionEngine>(c =>
     var context = c.Resolve<IComponentContext>();
     return new ConditionEngine(type => context.Resolve(type));
 }).SingleInstance();
+
+// Or if you want to use the interface
+
+builder.Register(c =>
+{
+    var context = c.Resolve<IComponentContext>();
+    return new ConditionEngine(type => context.Resolve(type));
+}).As<IConditionEngine>().SingleInstance();
 ```
 
 Without an IOC container and/or without using your own custom type factory:
