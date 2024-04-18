@@ -8,21 +8,21 @@ Use either the NuGet package manager GUI or command line and install the appropr
 ### Basic usage
 
 1. Initialise (new up) the **'ConditionEngine'**
-2. Create a **'Rule'** programatically or via JSON.
+2. Create a **'Rule'** programmatically or via JSON.
 3. Add the rule to the **'ConditionEngine'**.
 4. Get the rule data for the **'Conditions'**.
 5. Evaluate the **'Rule'** 
 
 
 ### Initialising the condition engine
-The condition engine can be used either with or without an IOC container depending on your application's requirments.
+The condition engine can be used either with or without an IOC container depending on your application's requirements.
 
 If your application requires the use of custom evaluators requiring constructor-injected arguments or necessitates the use of dynamic event handlers,
-then you will need to associate the condition engine with your choosen IOC container. The condition engine uses a call back function for this
+then you will need to associate the condition engine with your chosen IOC container. The condition engine uses a call back function for this
 association and uses it to resolve registered types when needed.
 
-Dependent on which areas within your application that you would like to use the condition engine it is probably a good idea to use your choosen IOC
-container and register the actual condition engine as a singleton/singleinstance. However, you can run multiple instances of the condition engine, 
+Dependent on which areas within your application that you would like to use the condition engine it is probably a good idea to use your chosen IOC
+container and register the actual condition engine as a singleton/single instance. However, you can run multiple instances of the condition engine, 
 each maintaining its own cache of rules if that better serves your purpose.
 
 One of the condition engine's constructors accepts a ```Func<Type,dynamic>``` to allow the condition engine to call the IOC container.
@@ -111,7 +111,7 @@ The minimal amount of JSON omitting properties that have defaults assigned if no
   ]
 }
 ```
-**Note:** The simpliest way to create the JSON is by using the **'Rule.ToJsonString'** method which will output the JSON with all of the properties and defaults.
+**Note:** The simplest way to create the JSON is by using the **'Rule.ToJsonString'** method which will output the JSON with all of the properties and defaults.
 
 ### Adding the rule to the condition engine
 
@@ -143,7 +143,7 @@ Either use the **'RuleDataBuilder'**:
 var ruleData = RuleDataBuilder.AddForAny(DataStore.GetCustomer(1)).Create();
 ```
 
-Or manually create an arrary of **'DataContexts'** and add them to a **'RuleData'** object:
+Or manually create an array of **'DataContexts'** and add them to a **'RuleData'** object:
 ```
 var customerContext = new DataContext(DataStore.GetCustomer(1));
 var ruleData        = new RuleData(new DataContext[] { customerContext });
@@ -216,6 +216,6 @@ var deviceProbeRule = RuleBuilder.WithName("DeviceHealthRule", EventDetails.Crea
                                 .CreateRule();
 
 ```
-**Note:** Please also refer to the demo project included in the solution's souce code in the Git repo.
+**Note:** Please also refer to the demo project included in the solution's source code in the Git repo.
 Ideas and/or scenarios to make the demo project more realistic are welcomed, as is any feedback/contributions.
 

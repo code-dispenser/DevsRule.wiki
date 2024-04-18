@@ -3,7 +3,7 @@
 </h3>
 
 This section of the wiki provides some general details regarding the JSON used for the rules. As stated in other areas of the wiki, the
-simpliest way to create the JSON is by coding the rule and then using the **'Rule.ToJsonString'** to get a JSON-formatted string
+simplest way to create the JSON is by coding the rule and then using the **'Rule.ToJsonString'** to get a JSON-formatted string
 which can then be saved to file or a database.
 
 A **Rule** is comprised of one or more **'ConditionSets'** containing one or more **'Conditions'**, with each of these sections having its
@@ -62,7 +62,7 @@ public enum PublishMethod : int
 }
 ```
 **Note:** **EventWhenType.Never** disables the event from being raised. The others, as their names suggest, cause the event to be raised/published on success, failure or on either.
-Events are raised once their repective result is known but prior to being returned. In the case of condition events the **'ConditionSet'** will raise the event before processing
+Events are raised once their respective result is known but prior to being returned. In the case of condition events the **'ConditionSet'** will raise the event before processing
 the next condition. For rule events, the event will be raised once the overall result is known but prior to returning the result to its caller.
 
 The **'PublishMethod'** as already mentioned in this wiki, determines whether or not the code should **'WaitForAll'** ```await Task.WhenAll```or just **'FireAndForget'** 
@@ -158,12 +158,12 @@ d => d.ResponseTimeMs < 10 && d.ErrorCount < 3
 //was rewritten as
 d => ((d.ResponseTimeMs < 10) AndAlso (d.ErrorCount < 3))
 ``` 
-However, if your are manually creating the JSON, the orignal should be fine. 
+However, if your are manually creating the JSON, the original should be fine. 
 
 ### ContextTypeName, EventTypeName & EvaluatorTypeName
 
 **ContextTypeName** is the name of the data type that the condition expects. If you use the **'Rule.ToJsonString'** method, it will output the full type 
-name i.e ```typeof(MyDataType).FullName```, In the example above, my data type was a **Probe**. As the full type name inludes all of the namespaces it was output as:
+name i.e ```typeof(MyDataType).FullName```, In the example above, my data type was a **Probe**. As the full type name includes all of the namespaces it was output as:
 **DevsRule.Demo.BasicConsole.Common.Models.Probe**. The Probe type within the demo console is unique, and if the JSON was manually created, could have been named as 'Probe'.
 Including more namespaces lessens the risk of any collision that could occur with types within other referenced assemblies.
 

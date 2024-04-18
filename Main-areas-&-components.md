@@ -3,7 +3,7 @@
 </h3>
 
 This section of the wiki explains the various parts that make up the overall DevsRule library package as well as explain parts of
-the source code structure to make it easier to cross-refernce anything that is unclear. 
+the source code structure to make it easier to cross-reference anything that is unclear. 
 
 The source code is split into logical groupings of functionality, see the folder 'Areas' within the source code, this section will align with those
 areas.
@@ -17,13 +17,13 @@ Interaction with the cache is through public methods on the **'ConditionEngine'*
 The internal caching is done via the use of a ```ConcurrentDictionary<CacheKey,CacheItem>```
 
 #### CacheKey
-This is a simple record type that uses the combintation of its properties (strings) **'ItemName''**, **'TenantID'**, and '**CultureID'** to form a key for the cached item. 
+This is a simple record type that uses the combination of its properties (strings) **'ItemName''**, **'TenantID'**, and '**CultureID'** to form a key for the cached item. 
 Both **'TenantID'** and **'CultureID'** can be safely ignored as if not specified will use the defaults of **'All_Tenants'** and **'en-GB respectively'**. The **'TenantID'** 
 is for multitenant scenarios where you may want to store specific rules for specific tenants. **'CultureID'** is for failure messages within conditions that you wish to use a specific language for, that differs from
 the rest. The combinations of **'ItemName'**, **'TenantID'**, and **'CultureID'** should enable you to create and store rules specific to your needs.
 
 #### CacheItem
-This is a simple wrapper that currenlty has one property: **'Value'**, the object to hold in cache.
+This is a simple wrapper that currently has one property: **'Value'**, the object to hold in cache.
 
 ### Engine
 #### ConditionEngine
@@ -36,25 +36,25 @@ The engine's primary tasks include the conversion of JSON into Rules and the cre
 caching aspects of the solution
 
 #### Evaluators
-Condition evaluators are used to evaluate and process the information stored within each conditions **'ToEvaluate'** property, usng the input data supplied. For every 
+Condition evaluators are used to evaluate and process the information stored within each conditions **'ToEvaluate'** property, using the input data supplied. For every 
 condition, an evaluator will be sought from cache. If the evaluator is not in cache, it will be created and added to cache. An open generic evaluator will be
 closed with the conditions required data type (TContext) ```typeof(TContext)```.
 
-Custom evaluators can be created as open or closed generic types and is registered accordinly with the engine. 
-Custom evaluators can be implemenations of the ```ConditionEvaluatorBase<TContext>``` abstract class or the ```IConditionEvaluator<TContext>``` interface which the
+Custom evaluators can be created as open or closed generic types and is registered accordingly with the engine. 
+Custom evaluators can be implementations of the ```ConditionEvaluatorBase<TContext>``` abstract class or the ```IConditionEvaluator<TContext>``` interface which the
 aforementioned abstract class inherits. The base class is the more useful of the two as it has helper methods for replacing any tokens within the conditions failure 
 messages.
 
-Evalutors requiring dependency injection can be registered with an IOC container, however, these still need registering with the condition engine so it can
+Evaluators requiring dependency injection can be registered with an IOC container, however, these still need registering with the condition engine so it can
 request the evaluator from the IOC container when needed. The ConditionEngine is not an IOC container and and as such cannot create evaluators requiring constructor
 injected properties.
 
 #### PredicateConditionEvaluator
-This class is an implemtation of the ```ConditionEvaluatorBase<TContext>``` abstract class. Its purpose is to simply provide data to a compiled predicate 
+This class is an implantation of the ```ConditionEvaluatorBase<TContext>``` abstract class. Its purpose is to simply provide data to a compiled predicate 
 within the condition, and to return an **'EvaluationResult'** indicating success or failure to the containing **'ConditionSet**'.
 
 #### RegexConditionEvaluator
-This class is an implemtation of the ```ConditionEvaluatorBase<TContext>``` abstract class. The condition to be evaluated will contain the property path, 
+This class is an implantation of the ```ConditionEvaluatorBase<TContext>``` abstract class. The condition to be evaluated will contain the property path, 
 a regex pattern and any .net **'RegexOptions'** that the evaluator can use. The evaluator gets the data for the property specified in the condition and then 
 uses the .net **'Regex.IsMatch'** to evaluate the data. It returns an **'EvaluationResult'** indicating success or failure to the containing **'ConditionSet'**.
 
@@ -69,7 +69,7 @@ published. The publishing method refers to whether or not the code should **'Wai
 ```_ = Task.Run``` when calling the event handlers.  
 
 #### EventSubscription
-This class is returned when you subscribe to an event. Its only responsiblity is to enable unsubscribing from the event by calling its **'Dispose'** 
+This class is returned when you subscribe to an event. Its only responsibility is to enable unsubscribing from the event by calling its **'Dispose'** 
 method or automatically if it goes out of scope. When subscribing to an event, you assign a handler to be used, and this is stored as a **'WeakReference'** 
 within the **'EventAggregator'** and managed accordingly.
 
@@ -84,9 +84,9 @@ event handlers for each type of condition event.
 ### Rules
 
 #### Rule
-The Rule class is responsible for holding one or more **'ConditionSets'**, with each set comprised of one or more **'Condtions'**. When the rule's **'Evaluate'** method is 
+The Rule class is responsible for holding one or more **'ConditionSets'**, with each set comprised of one or more **'Conditions'**. When the rule's **'Evaluate'** method is 
 called from either the **'ConditionEngine'** or directly, the rule then delegates this call to each **'ConditionSet'** which in turn, calls the **'EvaluateWith'** method on each 
-condition within the set, honouring short-circuiting 'And' logic i.e., if a condition evaluaton fails, the next condition is not processed, with the failing **'ConditionResult'** 
+condition within the set, honouring short-circuiting 'And' logic i.e., if a condition evaluation fails, the next condition is not processed, with the failing **'ConditionResult'** 
 returned to the rule.
 
 A rule can have associated **'EventDetails'**, and the event, whether for **'OnSuccess', 'OnFailure', 'OnSuccessOrFailure'** is raised once the **'RuleResult'** is known but prior to
@@ -111,16 +111,16 @@ scenarios.
 
 #### RuleResult
 The object returned from the rule's **'Evaluate'** method. 
-The rule result contains all information about the evaluation path, failure messages, exceptions, timings and overral result (true or false). If it is a successful result and the 
+The rule result contains all information about the evaluation path, failure messages, exceptions, timings and overall result (true or false). If it is a successful result and the 
 successful **'ConditionSet'** had a value assigned to its **'SetValue'** property, this can be extracted from the result.
 
-The rule result contains the evaluation path/chain of all evaluated conditions' associated **'ConditionResults'** accessed via the **'EvaluationChanin'** property.
+The rule result contains the evaluation path/chain of all evaluated conditions' associated **'ConditionResults'** accessed via the **'EvaluationChain'** property.
 
 If **'RuleResults'** are chained using the provided extension methods to run another **'Rule'**, on success or failure, then the itself will be part of the **'RuleResultChain'** property. 
 
 
 #### ConditionSet
-The condition set holds one or more **'Condtitions'**. The main responsibility of the condition set is to request a condition evaluator via the passed-in delegate and to call the 
+The condition set holds one or more **'Conditions'**. The main responsibility of the condition set is to request a condition evaluator via the passed-in delegate and to call the 
 conditions **'EvaluateWith'** method, passing both the evaluator and the input data. The successful ConditionSet's **'SetValue'** property (if assigned a value) is used for the rule 
 result's **'SuccessValue'**. In other words, a rule could have four condition sets, each set with a different **'SetValue'**; the **'SetValue'** of the first successful condition set is 
 used for the rule's result. The rule uses short-circuit 'Or' logic between each set, so if the first set fails it would try the next and so on.
@@ -133,10 +133,10 @@ process independently.
 
 The condition class holds all of the information, excluding the instance data for the evaluation.
 A condition can have associated **'EventDetails'**, and the event, whether for **'OnSuccess', 'OnFailure', 'OnSuccessOrFailure'** is raised once the **'ConditionResult'** is known but prior
-to the **'ConditionSet'** calling the next conditions **'EvaluateWith'** method, given a successful evaluation. If **'FireAndForget'** is used, there is no awaitng a completed Task,
-**'WaitForAll'** on the otherhand, will cause the **'ConditionSet'** to await the Task before trying the next condition.
+to the **'ConditionSet'** calling the next conditions **'EvaluateWith'** method, given a successful evaluation. If **'FireAndForget'** is used, there is no awaiting a completed Task,
+**'WaitForAll'** on the other hand, will cause the **'ConditionSet'** to await the Task before trying the next condition.
 
-**Note:** The **'Condtion'** class is sealed with an internal constructor and as such cannot created directly. The classes **'PredicateCondition, RegexCondition' & CustomCondition** are used to 
+**Note:** The **'Condition'** class is sealed with an internal constructor and as such cannot created directly. The classes **'PredicateCondition, RegexCondition' & CustomCondition** are used to 
 create the conditions with the appropriate values.
 
 #### PredicateCondition
@@ -148,9 +148,9 @@ Used to create a **'Condition'** that will have a property path and associated r
 #### CustomCondition
 Used to create **'Condition'** that can have either a compiled lambda predicate or just a string expression and associated information to be evaluated by a custom evaluator.
 
-**Note:** Custom evaulators can be created for all types of conditions, not just custom conditions, if you would like to override/extend the built-in predicate and regex evaluators. 
+**Note:** Custom evaluators can be created for all types of conditions, not just custom conditions, if you would like to override/extend the built-in predicate and regex evaluators. 
 
 #### ConditionResult
-The complete result of a condition evaluation. The result contains all information, failure messages, exceptions, timeings and overral result (true or false) to pass up the evaluation chain.
-If mulitple evaluations were performed by the rule/condition set, the returning **'ConditionResult'** would contain the prior condition result in its **'EvaluationChain'** property and so on, 
+The complete result of a condition evaluation. The result contains all information, failure messages, exceptions, timings and overall result (true or false) to pass up the evaluation chain.
+If multiple evaluations were performed by the rule/condition set, the returning **'ConditionResult'** would contain the prior condition result in its **'EvaluationChain'** property and so on, 
 until the end of the chain.

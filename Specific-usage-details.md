@@ -8,7 +8,7 @@ custom evaluators, local and dynamic event handlers.
 ### DataContexts for rule conditions 
 A **'Rule'** can have many **'ConditionSets**, a **'ConditionSet'** can have many **'Conditions'**, with each **'Condition'** specifying a
 a data context/type during creation. The data type and/or instance of that type could be for one or more conditions. The way to assign a specific
-instance of a data type to a specific condition is by setting the **'conditionName'** paramater of the **'DataContext'**.
+instance of a data type to a specific condition is by setting the **'conditionName'** parameter of the **'DataContext'**.
 
 Assuming a **'ConditionSet'** had four **'Conditions**' with the following types ConditionA&lt;Customer&gt; ConditionB&lt;Customer&gt; 
 ConditionC&lt;Supplier&gt; and ConditionD&lt;Supplier&gt;
@@ -40,7 +40,7 @@ using the **'RuleDataBuilder'** this could be achieved by:
 
 ```
 Both **'AddForCondition'** and **'AndForCondition'** allow for the assignment of an instance of a data type to a specific condition. When using
-the **'ConditionEnginge.EvaluateRule'** method or the **'Rule.Evaluate'** method directly, a check will be made for for any unmatching 
+the **'ConditionEngine.EvaluateRule'** method or the **'Rule.Evaluate'** method directly, a check will be made for for any unmatching 
 **'conditionNames'**. If any are detected a **'MissingRuleContextsException'** will be raised containing the unmatched names, captured by, but
 also causing the rule to return a failure.
 
@@ -48,7 +48,7 @@ also causing the rule to return a failure.
 this data type, that do not have a matching condition name assigned.
 
 **Note:** The **'Create'** method has an optional **'TenantID'** parameter for multitenant scenarios; if not specified the default of **'"All_Tenants"'*** is
-used. This parameter sets the '**RuleData'** as being that belonging to the assoicated Tenant. The **'TenantID'** value, default or otherwise, is passed
+used. This parameter sets the '**RuleData'** as being that belonging to the associated Tenant. The **'TenantID'** value, default or otherwise, is passed
 to all evaluators and event handlers. 
 
 **Note:** Regarding potential data mutations. Currently, the **'ConditionSet'** does not attempt to make any clone of the data before passing it for evaluation as the 
@@ -66,12 +66,12 @@ on the event to get a deserialized copy of the data (object).
 
 #### Events
 
-Both **'Rule'** and **'Conditions'** can have an associated event. Events at the **'Rule'** level are created by implementing the **'RuleEventBase'**,and for **'Conditions'** you implment the **'ConditionEventBase'**. Both of these types of events can be handled by either a local event handler, a dynamic event handler or both.
+Both **'Rule'** and **'Conditions'** can have an associated event. Events at the **'Rule'** level are created by implementing the **'RuleEventBase'**,and for **'Conditions'** you implement the **'ConditionEventBase'**. Both of these types of events can be handled by either a local event handler, a dynamic event handler or both.
 
 **Note:** If you specify the wrong type of event i.e you create an event using RuleEventBase but specify in the rule that it is for a **'Condition'** or vice versa, the
 event will not be able to be created due to the differing constructors. No exceptions are raised, and processing just continues without raising the event.
 
-The types created by the implementaion of the specific base type merely act as markers so you can create specific events for specific rules or conditions, for exampe:
+The types created by the implementation of the specific base type merely act as markers so you can create specific events for specific rules or conditions, for example:
 
 ```
     public class DeviceRuleEvent : RuleEventBase
@@ -114,11 +114,11 @@ receiving the associated event by calling its **'Dispose'** method at any time.
 
 #### Creating and registering dynamic event handlers to receive the event
 
-Dynamic event handlers differ from the local handlers in that they are not part of any form or viewmodel, they are standalone classes that get instantiated
+Dynamic event handlers differ from the local handlers in that they are not part of any form or view-model, they are standalone classes that get instantiated
 each time their associated event is raised/published. Dynamic event handlers are registered with an IOC container, that the **'ConditionEngine'** will contact
-when an instance of a handler is required to process an event. Dynamic event handlers, given registration with an IOC container, can have any depedencies injected.
+when an instance of a handler is required to process an event. Dynamic event handlers, given registration with an IOC container, can have any dependencies injected.
 
-To create a dynamic event handler, you must implement the ```IEventHandler<TEvent>``` interface. The required interface method **'Handle'** satisfies the aforementiond 
+To create a dynamic event handler, you must implement the ```IEventHandler<TEvent>``` interface. The required interface method **'Handle'** satisfies the aforementioned 
 delegate.
 
 For example, to process the same events as the aforementioned local handlers:
@@ -146,7 +146,7 @@ For example, to process the same events as the aforementioned local handlers:
     builder.RegisterType<DeviceRuleEventHandler>().As<IEventHandler<DeviceRuleEvent>>().InstancePerDependency();
     builder.RegisterType<DeviceBatteryEventHandler>().As<IEventHandler<DeviceConditionEvent>>().InstancePerDependency();
 ```
-**Note:** Please see the demo project within the souce code for these handlers in action.
+**Note:** Please see the demo project within the source code for these handlers in action.
 
 ### Conditions
 
@@ -158,7 +158,7 @@ this dictionary.
 #### PredicateCondition
 
 The **'PredicateCondition'** is designed for holding a **lambda predicate** that is used in the evaluation of the instance data, executed by the evaluator. The
-condtion engine has a PredicateConditionEvaluator for this purpose; however, you are free to create your own evaluators for any type of condition. When creating an instance
+condition engine has a PredicateConditionEvaluator for this purpose; however, you are free to create your own evaluators for any type of condition. When creating an instance
 of a condition, you must provide the name of the evaluator that will be used. By default when creating an instance of the **'PredicateCondition'** the name of the evaluator, 
 in this instance **'PredicateConditionEvaluator'** is automatically added to the underlying conditions **'EvaluatorTypeName'** property.
 
@@ -174,7 +174,7 @@ the **'Regex.IsMatch'** method to provide a true or false evaluation result for 
 conditions **'AdditionalInfo'** dictionary/property.
 
 When not using the **'RuleBuilder'**, you also have access to, two static **'Create'** methods on the **'RegexCondition'** that can simplify the creation of this type of 
-condition. The **'Create'** method also allows using **'params'** argument to add further addional key-value pairs (string tuples) to
+condition. The **'Create'** method also allows using **'params'** argument to add further additional key-value pairs (string tuples) to
 the underlying dictionary for use with a custom regex evaluator.
 
 **Note:** Both of the **'Create'** methods will add the regex **'Pattern'** to the dictionary for the evaluator. If you use the public constructor, then you are responsible
@@ -250,7 +250,7 @@ evaluator.
 
 #### Evaluators requiring dependency injection
 
-Evaluators requiring depency injection are created and registered with both the **'ConditionEngine'** and your choosen IOC container.
+Evaluators requiring dependency injection are created and registered with both the **'ConditionEngine'** and your chosen IOC container.
 
 For example:
 ```

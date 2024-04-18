@@ -22,14 +22,14 @@ await ConditionEngine.EvaluateRule
 			=> await Condition.EvaluateWith(evaluator, data, cancellationToken) 
 ```
 
-If an exception occurs during the evaluation of a condition, the exception is added to a failed **'ConditionResult'**, and due to the short-circuit **'And'** logic used by the **'ConditionSet'**, the result is returned to the **'Rule'**. If the **'Rule'** has another **'ConditionSet'** it then requests the set to evaluate its conditions. Eventually a **RuleResult** is returned. In the scenario just described assuming the second **'ConditionSet'** returned a successful **'ConditionResult'**, the overall result will be a success despite the exception occurring. The **'RuleResult'** is an overview of what has occured, and its properties include a list of all failure messages and a list of all execution exceptions. The **'RuleResult'** also contains an **'EvaluationChain'** property which is a chain of all of the **'ConditionResults'** in the order that the evaluations occurred, each containing various properties regarding the evaluation. In this instance the **'ConditionResult'** from the erroneous condition evaluation will have its **'Exception'** property set with the exception that occurred.
+If an exception occurs during the evaluation of a condition, the exception is added to a failed **'ConditionResult'**, and due to the short-circuit **'And'** logic used by the **'ConditionSet'**, the result is returned to the **'Rule'**. If the **'Rule'** has another **'ConditionSet'** it then requests the set to evaluate its conditions. Eventually a **RuleResult** is returned. In the scenario just described assuming the second **'ConditionSet'** returned a successful **'ConditionResult'**, the overall result will be a success despite the exception occurring. The **'RuleResult'** is an overview of what has occurred, and its properties include a list of all failure messages and a list of all execution exceptions. The **'RuleResult'** also contains an **'EvaluationChain'** property which is a chain of all of the **'ConditionResults'** in the order that the evaluations occurred, each containing various properties regarding the evaluation. In this instance the **'ConditionResult'** from the erroneous condition evaluation will have its **'Exception'** property set with the exception that occurred.
 
 **Note:** Given that you can create custom condition evaluators, if an exception occurs within your custom evaluator, it is for you to decide how to proceed. Each 
-condition evaluation returns an **'EvaluationResult'** to the calling **'ConditionSet'**. For example, you could handle the exception and then return an **'EvaluationResult'** with its **'IsSuccess'** set to **true**, but with setting its **'Exception'** property with the error that occured. This exception would eventually bubble up to and be contained within the **'RuleResults'** list of exceptions.
+condition evaluation returns an **'EvaluationResult'** to the calling **'ConditionSet'**. For example, you could handle the exception and then return an **'EvaluationResult'** with its **'IsSuccess'** set to **true**, but with setting its **'Exception'** property with the error that occurred. This exception would eventually bubble up to and be contained within the **'RuleResults'** list of exceptions.
 
 The rationale behind the logic was to cater for scenarios where you may be processing something in **ConditionSet** one which is the primary 'Something', that often may fail for reasons outside of your control. For example, when contacting something over the network or internet via a custom evaluator, in this instance **'ConditionSet'** two serves as a secondary evaluation path. In these scenarios it may not be appropriate to just stop processing on an error in the first condition within the first set. This logic will undoubtedly not be favourable to everyone, but I am open to suggestions, and potentially, configuration options could be added to determine this runtime behaviour.
 
-**Note:** Regarding events. The base event types for rules and conditions both have an **'ExcecutionExceptions'** property that gets populated with any exceptions that have occurred so the event handler can take any appropriate actions. Please also note that in the event, for example you assign the wrong event type to the **'Rule'** or **'Condition'**, this would cause an exception, however, in this instance the event would not be able to be created, and as such is just squashed. If you find events that are not being handled it is most likely due to the event not being raised/published due to erroneous configurations.
+**Note:** Regarding events. The base event types for rules and conditions both have an **'ExecutionExceptions'** property that gets populated with any exceptions that have occurred so the event handler can take any appropriate actions. Please also note that in the event, for example you assign the wrong event type to the **'Rule'** or **'Condition'**, this would cause an exception, however, in this instance the event would not be able to be created, and as such is just squashed. If you find events that are not being handled it is most likely due to the event not being raised/published due to erroneous configurations.
 
 ### Enums in predicate lambda conditions
 
@@ -51,7 +51,7 @@ var customerCondition = new PredicateCondition<Customer>("TypeCondition", c => c
 
 #### EventDetails
 
-To configure an event for either a **'Rule'** or a **'Condition'** you need to assign **'EventDetails'** to the respective entity. The event details has a static```EventDetails.Create<TEvent>``` method for the creation of event details. The **'TEvent'** is the event that you create by either implementing the **'RuleEventBase'** or **'ConditionEventBase'**. The **'Create'** has two parameters, both enums, **'EventWhenType'** and **'PublishMethod'** which by default, if not assigned are set to **'EventWhenTypw.OnSuccessOrFailure'** and **'PublishMethod.FireAndForget'**. 
+To configure an event for either a **'Rule'** or a **'Condition'** you need to assign **'EventDetails'** to the respective entity. The event details has a static```EventDetails.Create<TEvent>``` method for the creation of event details. The **'TEvent'** is the event that you create by either implementing the **'RuleEventBase'** or **'ConditionEventBase'**. The **'Create'** has two parameters, both enums, **'EventWhenType'** and **'PublishMethod'** which by default, if not assigned are set to **'EventWhenType.OnSuccessOrFailure'** and **'PublishMethod.FireAndForget'**. 
 
 **Note:** Ensure that you set the correct event type to either the **Rule** or **Condition** when using events.
 
@@ -78,7 +78,7 @@ Using the **'RuleBuilder'** to create the whole rule would be:
 #### RuleBuilder
 
 The **'RuleBuilder'** allows you to create rules with any number of **'ConditionSets'** and **'Conditions'**, comprising of the available **'Condition'** types. These conditions are evaluated using their respective (named) evaluator, whether that be a built-in or custom evaluators.
-Below are some examples taken from the scenarios within the source code availabe from the [Git repository](https://github.com/code-dispenser/DevsRule).
+Below are some examples taken from the scenarios within the source code available from the [Git repository](https://github.com/code-dispenser/DevsRule).
 
 ```
 var storeCardRule = RuleBuilder.WithName("StoreCardApplicationMultipleContextRule")
@@ -122,9 +122,9 @@ var formattingRule = RuleBuilder.WithName("ClientDataCheckRule")
                                 .WithoutFailureValue()
                                 .CreateRule();
 ```
-**Note:** The **'RegexCondition'** uses a lambda expression that allows you to specify the property, used by the regex. This is stored as a property path (string) in the underlying conditions **'ToEvaluate'** property with the conditions **'IsLambdaPredicte'** property being set to false. If for example the Client object had an Address object as a property, with the Address object having a Town property that you wanted to check with a regular expression, then your code would be ```c => c.Address.Town``` and the corresponding property path stored in the **'ToEvaluate'** property would be **'Address.Town'**, the source object Client in this instance, is not part of the path.
+**Note:** The **'RegexCondition'** uses a lambda expression that allows you to specify the property, used by the regex. This is stored as a property path (string) in the underlying conditions **'ToEvaluate'** property with the conditions **'IsLambdaPredicate'** property being set to false. If for example the Client object had an Address object as a property, with the Address object having a Town property that you wanted to check with a regular expression, then your code would be ```c => c.Address.Town``` and the corresponding property path stored in the **'ToEvaluate'** property would be **'Address.Town'**, the source object Client in this instance, is not part of the path.
 
-The JSON equivalent of the aformentioned coded rule is:
+The JSON equivalent of the aforementioned coded rule is:
 ```
 {
   "RuleName": "ClientDataCheckRule",
@@ -177,7 +177,7 @@ The JSON equivalent of the aformentioned coded rule is:
 The **'RuleDataBuilder'** is used to create an array of **'DataContext'** objects that are held within a **'RuleData'** object. This **'RuleData'** is passed into either the **'ConditionEngine.EvaluateRule'**, **'Rule.Evaluate'** and/or the **'ConditionSet.EvaluateConditions'** methods dependent on your chosen entry point.
 The **'Condition.EvaluateWith'** methods accepts a single instance of the data type as specified in the conditions **'ContextType'** property.
 
-You can either associate a specific instance of the reequired data type to the expecting condition or have the instance of the data type used for any condition expecting that data type, or a combination of both.
+You can either associate a specific instance of the required data type to the expecting condition or have the instance of the data type used for any condition expecting that data type, or a combination of both.
 
 Please see the section [DataContexts for rule conditions](https://github.com/code-dispenser/DevsRule/wiki/Specific-usage-details#datacontexts-for-rule-conditions) on the 'Specific usage details' page for more details
 
@@ -192,7 +192,7 @@ var ruleResult = await formattingRule.Evaluate(conditionEngine.GetEvaluatorByNam
 var conditionResult = await formatCheckConditionSet.EvaluateConditions(conditionEngine.GetEvaluatorByName,ruleData, conditionEngine.EventPublisher, cancellationToken);
 
 ```
-**Note:** In the examples above I used **'conditionEngine.GetEvaluatorByName'** and **'conditionEngine.EventPublisher'** as arguments for the evaluate methods, both of the specified methods on the **ConditionEngine** satisfied the public delegate, used in the methods paramters.
+**Note:** In the examples above I used **'conditionEngine.GetEvaluatorByName'** and **'conditionEngine.EventPublisher'** as arguments for the evaluate methods, both of the specified methods on the **ConditionEngine** satisfied the public delegate, used in the methods parameters.
 
 For the **'storeCardRule'** shown earlier, which had three conditions each with a different data type. As there were no two conditions requiring the same data type, or more specifically, requiring a specific instance of the data type, the **'AddForAny'** and **AndForAny** methods are fine, but you could also use named contexts:
 ```
@@ -209,7 +209,7 @@ var ruleData = RuleDataBuilder.AddForCondition("AgeRequirement",customerData)
 
 ### Rule chaining
 
-Within the namesapce **'DevsRule.Core.Common.Extensions'** there are extension methods that you can use to chain results together based on whether the prior rule was successful or not, aptly named **'OnSuccess'** and **'OnFailure'**. There are various overloads that except the next rule to process, and/or take an **Action&lt;RuleResult&gt;** that allow you to do some sort of processing in-between the call to the next rule evaluation. 
+Within the namespace **'DevsRule.Core.Common.Extensions'** there are extension methods that you can use to chain results together based on whether the prior rule was successful or not, aptly named **'OnSuccess'** and **'OnFailure'**. There are various overloads that except the next rule to process, and/or take an **Action&lt;RuleResult&gt;** that allow you to do some sort of processing in-between the call to the next rule evaluation. 
 
 Example from the demo project included in repo:
 ```
@@ -239,4 +239,4 @@ var ruleResult = await _conditionEngine.EvaluateRule("RuleOne", ruleOneData)
                             .OnFailure(result => Console.Out.WriteLineAsync(result.RuleName);
 ```
 
-Using the pseudo example above, if rule one succeeded rule two would run, if rule two succeeded rule three would run, if all succeeded no message would be printed and the ruleResult would hold the name of RuleFour with the **RuleResultChain** property holding the **RuleResult** for RuleThree and so on. If however any rule had failed the OnSuccess calls would then be skipped and the OnFailure would have printed out the RuleName of the failing rule. Keep this in mind when buiding chains with more than one success and failure calls, as you may need to nest certain paths so rules do not get run unexpectedly i.e in the above example the OnFailure may have been a call to evaluate another rule if RuleFour failed, however if any other rule had failed it would also have been run, which may not have been the desired action.
+Using the pseudo example above, if rule one succeeded rule two would run, if rule two succeeded rule three would run, if all succeeded no message would be printed and the ruleResult would hold the name of RuleFour with the **RuleResultChain** property holding the **RuleResult** for RuleThree and so on. If however any rule had failed the OnSuccess calls would then be skipped and the OnFailure would have printed out the RuleName of the failing rule. Keep this in mind when building chains with more than one success and failure calls, as you may need to nest certain paths so rules do not get run unexpectedly i.e in the above example the OnFailure may have been a call to evaluate another rule if RuleFour failed, however if any other rule had failed it would also have been run, which may not have been the desired action.
